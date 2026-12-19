@@ -30,7 +30,7 @@ return {
       { 'nvim-tree/nvim-web-devicons', enabled = vim.g.have_nerd_font },
       {
         'nvim-telescope/telescope-live-grep-args.nvim',
-        version = '^1.0.0',
+        branch = 'master', -- Includes the Neovim 0.12 fix missing from v1.1.0.
       },
     },
     config = function()
@@ -75,7 +75,7 @@ return {
       -- Enable Telescope extensions if they are installed
       pcall(require('telescope').load_extension, 'fzf')
       pcall(require('telescope').load_extension, 'ui-select')
-      pcall(require('telescope').load_extension 'live_grep_args')
+      pcall(require('telescope').load_extension, 'live_grep_args')
 
       -- See `:help telescope.builtin`
       local builtin = require 'telescope.builtin'

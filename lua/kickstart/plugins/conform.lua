@@ -43,9 +43,7 @@ return {
           'prettierd',
           'eslint_d',
         },
-        svelte = {
-          'svelte',
-        },
+        -- Svelte uses the language server via lsp_format = 'fallback'.
       },
     },
   },

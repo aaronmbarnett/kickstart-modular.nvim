@@ -1,28 +1,68 @@
 return {
-  { -- Highlight, edit, and navigate code
+  {
     'nvim-treesitter/nvim-treesitter',
+    branch = 'main',
+    lazy = false,
     build = ':TSUpdate',
-    main = 'nvim-treesitter.configs', -- Sets main module to use for opts
-    -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-    opts = {
-      ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
-      -- Autoinstall languages that are not installed
-      auto_install = true,
-      highlight = {
-        enable = true,
-        -- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
-        --  If you are experiencing weird indenting issues, add the language to
-        --  the list of additional_vim_regex_highlighting and disabled languages for indent.
-        additional_vim_regex_highlighting = { 'ruby' },
-      },
-      indent = { enable = true, disable = { 'ruby' } },
-    },
-    -- There are additional nvim-treesitter modules that you can use to interact
-    -- with nvim-treesitter. You should go explore a few and see what interests you:
-    --
-    --    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
-    --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
-    --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
+    config = function()
+      local ts = require 'nvim-treesitter'
+      local defaults = {
+        'bash',
+        'c',
+        'css',
+        'diff',
+        'html',
+        'javascript',
+        'json',
+        'lua',
+        'luadoc',
+        'markdown',
+        'markdown_inline',
+        'query',
+        'svelte',
+        'typescript',
+        'vim',
+        'vimdoc',
+      }
+      local initial_install = ts.install(defaults)
+      local available = ts.get_available()
+      vim.treesitter.language.register('robots_txt', 'robots')
+
+      local function attach(buf, lang)
+        vim.treesitter.start(buf, lang)
+        if lang == 'ruby' then
+          -- Ruby's native indentation relies on Vim syntax highlighting.
+          vim.bo[buf].syntax = 'ON'
+        elseif vim.treesitter.query.get(lang, 'indents') then
+          vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
+      end
+
+      vim.api.nvim_create_autocmd('FileType', {
+        group = vim.api.nvim_create_augroup('kickstart-treesitter', { clear = true }),
+        callback = function(event)
+          local buf = event.buf
+          local lang = vim.treesitter.language.get_lang(event.match)
+          if not lang then
+            return
+          end
+          if vim.treesitter.language.add(lang) then
+            return attach(buf, lang)
+          end
+
+          -- Install missing parsers on first use without blocking the editor.
+          if vim.bo[buf].buftype ~= '' or not vim.list_contains(available, lang) then
+            return
+          end
+          local task = vim.list_contains(defaults, lang) and initial_install or ts.install { lang }
+          task:await(vim.schedule_wrap(function()
+            if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype == event.match and vim.treesitter.language.add(lang) then
+              attach(buf, lang)
+            end
+          end))
+        end,
+      })
+    end,
   },
 }
 -- vim: ts=2 sts=2 sw=2 et

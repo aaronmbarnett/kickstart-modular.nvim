@@ -45,7 +45,7 @@ vim.keymap.set('n', '<leader>e', ':Neotree toggle<CR>', {
 
 -- Leap
 vim.keymap.set({ 'n', 'x', 'o' }, 's', '<Plug>(leap)')
-vim.keymap.set({ 'n', 'x', 'o' }, 'S', '<Plug>(leap-backward)')
+vim.keymap.set({ 'n', 'o' }, 'S', '<Plug>(leap-backward)')
 
 -- Keybinds to make split navigation easier.
 --  Use CTRL+<hjkl> to switch between windows

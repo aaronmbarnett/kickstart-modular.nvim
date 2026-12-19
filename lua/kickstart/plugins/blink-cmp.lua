@@ -24,6 +24,7 @@ return {
           {
             'rafamadriz/friendly-snippets',
             config = function()
+              require('luasnip').filetype_extend('typescript', { 'javascript' })
               require('luasnip.loaders.from_vscode').lazy_load()
             end,
           },
@@ -78,7 +79,15 @@ return {
       sources = {
         default = { 'lsp', 'path', 'snippets', 'lazydev' },
         providers = {
-          snippets = { min_keyword_length = 1 },
+          snippets = {
+            min_keyword_length = 1,
+            -- LuaSnip supplies the current filetype first, then inherited snippets.
+            transform_items = function(_, items)
+              return vim.list.unique(items, function(item)
+                return item.label
+              end)
+            end,
+          },
           lazydev = { module = 'lazydev.integrations.blink', score_offset = 100 },
         },
       },
